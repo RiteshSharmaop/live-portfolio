@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
 import "./App.css";
+import ProjectPage from "./ProjectPage.jsx";
+import { PROJECTS } from "./projects.js";
 
 const DATA = {
   socials: [
@@ -29,28 +31,6 @@ const DATA = {
       tags: ["DSA", "OS", "DBMS", "System Design", "Networks", "OOP"],
     },
   ],
-  projects: [
-    {
-      date: "Jan – Feb 2026",
-      title: "RedisX: Redis-compatible CLI and server",
-      href: "https://github.com/",
-      text: "A Redis-compatible in-memory store written from scratch in C++, with a multi-client TCP server, a working CLI and a RESP encoder/decoder. It supports GET, SET, EXPIRE, lists and hashes, with thread-safe access, TTL expiry, lazy eviction and periodic disk persistence.",
-      tags: ["C++", "TCP Sockets", "Multithreading", "RESP", "Linux"],
-    },
-    {
-      date: "Aug – Oct 2025",
-      title: "HexaHub AI Workspaces: multi-user IDE with AI",
-      href: "https://github.com/",
-      text: "A collaborative IDE for 7 users with under 100ms latency over WebSockets and Redis Pub/Sub. Code runs in isolated Docker containers, several LLMs (OpenAI, Gemini, Claude, LLaMA, DeepSeek) are orchestrated to cut hallucinations, and Stripe powers tiered plans.",
-      tags: ["React", "Node.js", "MongoDB", "Redis", "Socket.io", "Docker", "Stripe"],
-    },
-    {
-      date: "Dec 2024",
-      title: "Secure Block: AI-driven cyber complaint platform",
-      text: "A cybercrime reporting platform that ranks 200+ complaints by severity. A Random Forest classifier (85% accuracy) sorts them into low, moderate and high risk, and automated email alerts cut manual triage by 60%. Optimising the pipeline brought classification time from 12s to 6.8s.",
-      tags: ["React", "PHP", "Python", "Scikit-learn", "MySQL"],
-    },
-  ],
   skills: [
     ["Languages", "C++, Java, Python, JavaScript, TypeScript, Go, HTML, CSS"],
     ["Frameworks", "React.js, Node.js, Express.js, Django, Tailwind CSS"],
@@ -77,14 +57,14 @@ function Tags({ tags }) {
   );
 }
 
-function Item({ date, title, href, text, points, tags }) {
+function Item({ date, title, href, text, points, tags, hoverColorOnly = false }) {
   return (
-    <div className="item">
+    <div className={hoverColorOnly ? "item item--hover-color-only" : "item"}>
       <div className="date">{date}</div>
       <div>
         <h3>
           {href ? (
-            <a href={href} target="_blank" rel="noopener noreferrer">
+            <a href={href}>
               {title}
             </a>
           ) : (
@@ -114,7 +94,21 @@ function Section({ id, title, children }) {
   );
 }
 
-export default function App() {
+const PAGE_SIZE = 2;
+// kept outside the component so the list stays expanded after visiting a project
+let savedCount = PAGE_SIZE;
+
+function Home() {
+  const [shown, setShown] = useState(savedCount);
+  const loadMore = () => {
+    savedCount = shown + PAGE_SIZE;
+    setShown(savedCount);
+  };
+  const showLess = () => {
+    savedCount = PAGE_SIZE;
+    setShown(PAGE_SIZE);
+    document.getElementById("projects").scrollIntoView();
+  };
   const [active, setActive] = useState("about");
 
   useEffect(() => {
@@ -124,6 +118,9 @@ export default function App() {
       root.style.setProperty("--my", `${e.clientY}px`);
     };
     window.addEventListener("pointermove", onMove);
+
+    // coming back from a project page: jump to the requested section
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
 
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
@@ -139,28 +136,17 @@ export default function App() {
 
   return (
     <>
-      <div className="site-notice" role="status">
-        <div className="site-notice__track" aria-hidden="true">
-          {[0, 1].map((sequence) => (
-            <div className="site-notice__sequence" key={sequence}>
-              {[0, 1, 2, 3].map((message) => (
-                <p className="site-notice__message" key={message}>
-                  site is not working because of lazy programmer
-                  <span aria-hidden="true"> · </span>
-                </p>
-              ))}
-            </div>
-          ))}
-        </div>
-        <span className="sr-only">site is not working because of lazy programmer</span>
-      </div>
       <div className="wrap">
         <header>
         <div>
           <h1>Ritesh Sharma</h1>
           <h2 className="role">Software Engineer</h2>
           <p className="tag">
-            I build fast, reliable backends and real-time web apps, from Redis-style servers in C++ to collaborative IDEs.
+           {/* I build things for the web, solve problems with code, and turn crazy ideas into real-world projects. From full-stack development to exploring AI/ML and blockchain, I'm always learning, building, and breaking things (sometimes intentionally). 🚀
+        */}
+        <b>Turning ☕ into Code and Ideas into Reality.</b>
+       <br/> 
+Developer by choice, debugger by force, procrastinator by talent. I build projects, explore new technologies, clutch rounds in Valorant, and occasionally bring my imagination to life in Blender. 🎮🎨
           </p>
           <nav aria-label="Sections">
             <ul>
@@ -174,6 +160,16 @@ export default function App() {
                   </li>
                 );
               })}
+              <li>
+                <a
+                  href="https://drive.google.com/file/d/1AUU3muUcfsQmsW3cXllwWfVeR3jO0WD4/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open Resume"
+                >
+                  Resume
+                </a>
+              </li>
             </ul>
           </nav>
         </div>
@@ -191,14 +187,18 @@ export default function App() {
         <main>
         <Section id="about" title="About">
           <p>
-            I’m a Computer Science (AI &amp; ML) student at <b className="k">Lakshmi Narain College of Technology</b> in
-            Bhopal. I like systems that have to be fast and correct: protocols, concurrency, caching and real-time messaging.
+            I'm a Computer Science (AI &amp; ML) graduate from <b className="k">Lakshmi Narain College of Technology, Bhopal</b>,
+            passionate about software engineering, problem-solving, and building things that go beyond the ordinary.
           </p>
           <p>
-            I recently built a Redis-compatible data store from scratch in C++, and a multi-user IDE that blends several LLMs
-            to give better coding suggestions. I also practise competitive programming and have solved over 1000 problems.
+            I enjoy working on systems where performance, reliability, and scalability matter. From full-stack applications
+            and real-time communication to exploring AI/ML, blockchain, and low-level systems, I love understanding how things
+            work under the hood.
           </p>
-          <p>My stack is Node.js, React, MongoDB, Redis and Docker, with C++ and Python when the job needs them.</p>
+          <p>
+            I've built projects ranging from web applications and multi-user development tools to experimenting with backend
+            technologies. I also practise competitive programming and enjoy tackling challenging DSA problems.
+          </p>
         </Section>
 
         <Section id="experience" title="Experience">
@@ -210,7 +210,18 @@ export default function App() {
         </Section>
 
         <Section id="projects" title="Projects">
-          {DATA.projects.map((x) => <Item key={x.title} {...x} />)}
+          {PROJECTS.slice(0, shown).map(({ slug, date, title, text, tags }) => (
+            <Item key={slug} date={date} title={title} text={text} tags={tags} href={`#/project/${slug}`} />
+          ))}
+          {PROJECTS.length > PAGE_SIZE && (
+            <div className="load-more">
+              {shown < PROJECTS.length ? (
+                <button type="button" onClick={loadMore}>Load more</button>
+              ) : (
+                <button type="button" onClick={showLess}>Show less</button>
+              )}
+            </div>
+          )}
         </Section>
 
         <Section id="skills" title="Skills">
@@ -225,7 +236,7 @@ export default function App() {
         </Section>
 
         <Section id="achievements" title="Achievements">
-          {DATA.achievements.map((x) => <Item key={x.title} {...x} />)}
+          {DATA.achievements.map((x) => <Item key={x.title} {...x} hoverColorOnly />)}
         </Section>
 
        
@@ -245,6 +256,39 @@ export default function App() {
 
         </main>
       </div>
+    </>
+  );
+}
+
+export default function App() {
+  const [hash, setHash] = useState(window.location.hash);
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const project = PROJECTS.find((p) => hash === `#/project/${p.slug}`);
+
+  return (
+    <>
+      <div className="site-notice" role="status">
+        <div className="site-notice__track" aria-hidden="true">
+          {[0, 1].map((sequence) => (
+            <div className="site-notice__sequence" key={sequence}>
+              {[0, 1, 2, 3].map((message) => (
+                <p className="site-notice__message" key={message}>
+                  site is not working because of lazy programmer
+                  <span aria-hidden="true"> · </span>
+                </p>
+              ))}
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">site is not working because of lazy programmer</span>
+      </div>
+      {project ? <ProjectPage key={project.slug} project={project} /> : <Home />}
     </>
   );
 }

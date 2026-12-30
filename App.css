@@ -265,6 +265,16 @@ b.k {
     background: color-mix(in srgb, var(--bg2) 60%, transparent)
 }
 
+.item--hover-color-only:hover {
+    background: transparent
+}
+
+.item--hover-color-only h3,
+.item--hover-color-only p,
+.item--hover-color-only .date {
+    cursor: pointer
+}
+
 .item:hover h3,
 .item:hover h3 a {
     color: var(--accent)
@@ -380,3 +390,7 @@ footer .mail {
 
 
 .heart{color:#e25555;}
+
+.load-more { text-align: center; }
+.load-more button { background: none; border: 0; padding: 8px; font: inherit; font-weight: 500; color: var(--accent); cursor: pointer; }
+.load-more button:hover { text-decoration: underline; }
